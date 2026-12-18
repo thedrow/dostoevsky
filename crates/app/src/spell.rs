@@ -291,7 +291,7 @@ mod mac {
 /// Test dictionary: words not in it are misspelled; guesses are its words at edit distance 1.
 #[cfg(test)]
 pub struct WordList {
-    words: std::cell::RefCell<std::collections::HashSet<String>>,
+    words: std::cell::RefCell<rustc_hash::FxHashSet<String>>,
 }
 
 #[cfg(test)]
