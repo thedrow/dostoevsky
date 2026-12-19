@@ -402,10 +402,10 @@ mod record {
                     continue;
                 }
                 let px = img.get_pixel_mut(ix as u32, iy as u32);
-                for c in 0..3 {
-                    let v = px.0[c] as f32;
+                for c in &mut px.0[..3] {
+                    let v = *c as f32;
                     let v = v * (1. - (white + dark) / 16.) + 255. * white / 16. + 20. * dark / 16.;
-                    px.0[c] = v.round().clamp(0., 255.) as u8;
+                    *c = v.round().clamp(0., 255.) as u8;
                 }
             }
         }
@@ -580,8 +580,9 @@ fn step_once(step: &Value, ws: &WeakEntity<Workspace>, window: &mut Window, cx: 
             Err(e) => fail(format!("alt: {e}")),
         });
     } else if let Some(k) = step.get("keys").and_then(Value::as_str) {
+        let os = cx.platform_info().os;
         for ks in k.split_whitespace() {
-            if let Ok(ks) = Keystroke::parse(ks) {
+            if let Ok(ks) = Keystroke::parse_with_os(ks, os) {
                 window.dispatch_keystroke(ks, cx);
             }
         }
